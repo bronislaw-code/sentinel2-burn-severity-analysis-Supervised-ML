@@ -76,21 +76,23 @@ Dix polygones de vérité terrain ($5$ en zone intacte/agricole sèche, $5$ au s
 ![Polygones d'entraînement ROI](outputs/supervised_roi_ground_truth.png)
 
 ### Hiérarchie physique des coefficients standardisés ($\beta_j$)
-Sur le jeu de test ($N = 12\,000\text{ px}$), la Régression Logistique atteint une **Accuracy de $99,98\ \%$** ($\text{ROC-AUC} = 1,0000$). L'examen des poids standardisés $\beta_j$ dans l'équation du logit $z = \beta_0 + \sum_{j=1}^{11} \beta_j x_j$ révèle une interprétation biophysique remarquable :
+### 4.1 Volet 1 : Interprétabilité Physique des Poids $\beta_j$ (Régression Logistique 11D)
 
-| Rang | Variable (11D) | Coefficient $\beta_j$ (Standardisé) | Odds Ratio $e^{\beta_j}$ | Rôle Biophysique appris par le modèle |
+Sur le jeu de test indépendant ($N = 12\,000$ pixels issus des 10 ROIs photo-interprétées), le modèle atteint une **Accuracy de `99.99%`** et un **ROC-AUC de `1.00000`**. L'analyse des coefficients standardisés $\beta_j$ démontre que l'algorithme redécouvre les lois biophysiques de la télédétection des incendies :
+
+| Rang | Variable ($\mathbb{R}^{11}$) | Coefficient $\beta_j$ (Standardisé) | Odds Ratio $\exp(\beta_j)$ | Interprétation Biophysique |
 | :---: | :--- | :---: | :---: | :--- |
-| **1** | **`dNBR`** | **$+7,5823$** | $1\,963,11$ | **Premier moteur de détection positive** : chute conjointe d'humidité et de feuillage. |
-| **2** | **`dNBR2`** | **$+7,3439$** | $1\,546,68$ | **Deuxième moteur positif (quasi-égal au dNBR)** : preuve directe de charbon au sol. |
-| **3** | **`B12_post (SWIR2)`** | **$+4,8586$** | $128,85$ | Forte réflectance SWIR-2 du sol calciné après l'incendie. |
-| **4** | **`dNDVI`** | **$+3,8235$** | $45,76$ | Disparition de la chlorophylle active de la canopée. |
-| **5** | **`B08_pre (NIR)`** | **$+3,4964$** | $33,00$ | Effet « charge de combustible » : le feu a brûlé les zones initialement denses en biomasse. |
-| 6 | `B11_post (SWIR1)` | $+1,5866$ | $4,89$ | Assèchement post-incendie. |
-| 7 | `B04_pre (Red)` | $+0,5824$ | $1,79$ | Ajustement radiométrique initial. |
-| 8 | `B04_post (Red)` | $-0,5112$ | $0,60$ | Ajustement secondaire dans le visible. |
-| 9 | `B11_pre (SWIR1)` | $-2,0769$ | $0,13$ | Référence hydrique pré-incendie. |
-| 10 | `B12_pre (SWIR2)` | $-3,5392$ | $0,03$ | Exclut les sols déjà nus/minéraux avant l'incendie (vignobles, rochers). |
-| **11** | **`B08_post (NIR)`** | **$-7,8142$** | **$0,0004$** | **Bouclier mathématique majeur** : une forte réflectance NIR en août garantit une canopée vivante. |
+| **1** | **`dNBR`** | **`+7.6159`** | `2030.29` | **Prédicteur positif dominant** : contraste global NIR vs SWIR2 avant/après feu. |
+| **2** | **`dNBR2`** | **`+7.0460`** | `1148.22` | **Prédicteur de calcination** : contraste thermique SWIR1/SWIR2 (cendres et sols mis à nu). |
+| **3** | **`B12_post (SWIR2)`** | **`+4.0493`** | `57.36` | Hausse brutale de la réflectance SWIR2 sur les surfaces minérales calcinées. |
+| **4** | **`dNDVI`** | **`+3.6318`** | `37.78` | Perte nette d'activité chlorophyllienne. |
+| **5** | **`B08_pre (NIR)`** | **`+3.5609`** | `35.20` | Biomasse forestière dense initiale (combustible disponible avant l'incendie). |
+| **6** | **`B11_post (SWIR1)`** | **`+2.0289`** | `7.61` | Assèchement post-incendie du couvert et du sol. |
+| **7** | **`B04_pre (Red)`** | **`+0.9230`** | `2.52` | Réflectance visible pré-feu (poids marginal). |
+| **8** | **`B04_post (Red)`** | **`-0.5389`** | `0.58` | Légère baisse d'albédo visible (assombrissement par le charbon). |
+| **9** | **`B11_pre (SWIR1)`** | **`-2.3565`** | `0.09` | Contraste d'humidité initiale pré-feu. |
+| **10** | **`B12_pre (SWIR2)`** | **`-4.0005`** | `0.02` | Sols déjà secs ou minéraux *avant* le feu (évite les faux positifs agricoles). |
+| **11** | **`B08_post (NIR)`** | **`-7.4588`** | `0.0006` | **Prédicteur négatif dominant** : une forte réflectance NIR après le feu garantit la survie de la canopée. |
 
 ![Évaluation de la Régression Logistique 11D](outputs/logistic_regression_evaluation_11d.png)
 
